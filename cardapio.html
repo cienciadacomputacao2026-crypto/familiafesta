@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Completo - Família Festa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #fff8f4;
+            padding: 30px 20px;
+        }
+        .pagina-cardapio {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .pagina-cardapio h1 {
+            text-align: center;
+            color: #ff4f93;
+            margin-bottom: 35px;
+            font-size: 36px;
+        }
+        .categoria-cardapio {
+            margin-bottom: 40px;
+        }
+        .categoria-cardapio h2 {
+            color: #ff5f9e;
+            border-bottom: 2px solid #ffc8dd;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .item-cardapio {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #ffd6e4;
+            font-size: 18px;
+        }
+        .item-cardapio .nome {
+            font-weight: 500;
+        }
+        .item-cardapio .preco {
+            font-weight: 700;
+            color: #27ae60;
+        }
+        .voltar {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: #ff4f93;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .voltar:hover {
+            color: #b60057;
+        }
+        /* Painel de Adicionar — Inicialmente OCULTO */
+        .painel-adicionar {
+            background: #fff0f6;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border: 2px solid #ff5f9e;
+            display: none; /* Só aparece após senha correta */
+        }
+        .painel-adicionar.mostrar {
+            display: block;
+        }
+        .painel-adicionar h3 {
+            color: #ff408b;
+            margin-top: 0;
+            text-align: center;
+        }
+        .painel-adicionar input, .painel-adicionar select {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1px solid #ffc8dd;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+        .painel-adicionar button {
+            background: #ff5f9e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            transition: .2s;
+        }
+        .painel-adicionar button:hover {
+            background: #ff408b;
+        }
+        /* Botão de Acesso Restrito */
+        .botao-acesso {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+        .botao-acesso button {
+            background: transparent;
+            border: none;
+            color: #ffc8dd;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .botao-acesso button:hover {
+            color: #ff4f93;
+        }
+        .caixa-senha {
+            background: #fff9fc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .caixa-senha.mostrar {
+            display: block;
+        }
+        .caixa-senha input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffc8dd;
+            width: 200px;
+            margin-right: 8px;
+        }
+        .caixa-senha button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #ff5f9e;
+            color: white;
+            cursor: pointer;
+        }
+        .erro {
+            color: red;
+            margin-top: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        .erro.mostrar {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="pagina-cardapio">
+    <h1>📋 Cardápio Completo</h1>
+
+    <!-- 🔒 BOTÃO DE ACESSO RESTRITO — SÓ VOCÊ VÊ -->
+    <div class="botao-acesso">
+        <button onclick="mostrarCaixaSenha()">🔐 Área da Proprietária</button>
+    </div>
+
+    <!-- CAIXA DE SENHA -->
+    <div class="caixa-senha" id="caixaSenha">
+        <input type="password" id="senhaAcesso" placeholder="Digite sua senha">
+        <button onclick="verificarSenha()">Entrar</button>
+        <div class="erro" id="erroSenha">Senha incorreta!</div>
+    </div>
+
+    <!-- 🔒 PAINEL DE ADICIONAR ITENS — SÓ APARECE COM SENHA CORRETA -->
+    <div class="painel-adicionar" id="painelAdmin">
+        <h3>➕ Adicionar Novo Item</h3>
+        <select id="categoriaItem">
+            <option value="bolos">🍰 Bolos</option>
+            <option value="doces">🍬 Doces</option>
+            <option value="brinquedos">🎈 Brinquedos / Locações</option>
+        </select>
+        <input type="text" id="nomeItem" placeholder="Nome do produto (ex: Bolo de Cenoura)">
+        <input type="text" id="precoItem" placeholder="Preço (ex: R$ 85,00)">
+        <button onclick="adicionarItem()">✅ Adicionar no Cardápio</button>
+    </div>
+
+    <!-- BOLOS -->
+    <div class="categoria-cardapio" id="bolos">
+        <h2>🍰 Bolos</h2>
+        <div class="item-cardapio">
+            <span class="nome">Bolo de Chocolate (kg)</span>
+            <span class="preco">R$ 90,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Bolo Ninho (kg)</span>
+            <span class="preco">R$ 90,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Bolo de Morango (kg)</span>
+            <span class="preco">R$ 90,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Bolo com Nutela (kg)</span>
+            <span class="preco">R$ 105,00</span>
+        </div>
+    </div>
+
+    <!-- DOCES -->
+    <div class="categoria-cardapio" id="doces">
+        <h2>🍬 Doces</h2>
+        <div class="item-cardapio">
+            <span class="nome">Ninho Tradicional (cento)</span>
+            <span class="preco">R$ 170,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Brigadeiro Tradicionais (cento)</span>
+            <span class="preco">R$ 150,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Beijinho (cento)</span>
+            <span class="preco">R$ 150,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Donuts (cento)</span>
+            <span class="preco">R$ 250,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Cupcake (cento)</span>
+            <span class="preco">R$ 350,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Doces Gourmet (cento)</span>
+            <span class="preco">R$ 300,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Combos</span>
+            <span class="preco">R$ 445,00</span>
+        </div>
+    </div>
+
+    <!-- BRINQUEDOS -->
+    <div class="categoria-cardapio" id="brinquedos">
+        <h2>🎈 Brinquedos e Locações</h2>
+        <div class="item-cardapio">
+            <span class="nome">Piscina de Bolinhas</span>
+            <span class="preco">R$ 80,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Cama Elástica</span>
+            <span class="preco">R$ 180,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Combo Super Festa</span>
+            <span class="preco">R$ 965,00</span>
+        </div>
+        <div class="item-cardapio">
+            <span class="nome">Combo das Crianças</span>
+            <span class="preco">R$ 220,00</span>
+        </div>
+    </div>
+
+    <a href="index.html" class="voltar">← Voltar para a página inicial</a>
+</div>
+
+<script>
+// 🔑 SENHA DE ACESSO — ALTERE AQUI SE QUISER!
+const SENHA_CORRETA = "1516malu"; // ← Sua senha atual
+
+// Mostra a caixa de senha ao clicar no botão discreto
+function mostrarCaixaSenha() {
+    document.getElementById('caixaSenha').classList.toggle('mostrar');
+    document.getElementById('erroSenha').classList.remove('mostrar');
+}
+
+// Verifica se a senha está correta
+function verificarSenha() {
+    const senhaDigitada = document.getElementById('senhaAcesso').value;
+    
+    if (senhaDigitada === SENHA_CORRETA) {
+        // ✅ Senha correta — mostra o painel de administração
+        document.getElementById('painelAdmin').classList.add('mostrar');
+        document.getElementById('caixaSenha').classList.remove('mostrar');
+        document.getElementById('senhaAcesso').value = '';
+        alert('✅ Acesso liberado! Você pode adicionar itens.');
+    } else {
+        // ❌ Senha errada — mostra mensagem
+        document.getElementById('erroSenha').classList.add('mostrar');
+        document.getElementById('senhaAcesso').value = '';
+    }
+}
+
+// Permite apertar ENTER para entrar
+document.getElementById('senhaAcesso').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') verificarSenha();
+});
+
+// 🛒 ADICIONAR NOVO ITEM NO CARDÁPIO
+function adicionarItem() {
+    const categoria = document.getElementById('categoriaItem').value;
+    const nome = document.getElementById('nomeItem').value.trim();
+    const preco = document.getElementById('precoItem').value.trim();
+
+    if (!nome || !preco) {
+        alert('⚠️ Preencha o Nome e o Preço!');
+        return;
+    }
+
+    const novoItem = document.createElement('div');
+    novoItem.className = 'item-cardapio';
+    novoItem.innerHTML = `
+        <span class="nome">${nome}</span>
+        <span class="preco">${preco}</span>
+    `;
+
+    // Adiciona na categoria escolhida
+    document.getElementById(categoria).appendChild(novoItem);
+
+    // Limpa os campos
+    document.getElementById('nomeItem').value = '';
+    document.getElementById('precoItem').value = '';
+
+    alert('✅ Item adicionado com SUCESSO!\n\n⚠️ Lembre-se: Salve o arquivo cardapio.html para não perder!');
+}
+</script>
+
+</body>
+</html>

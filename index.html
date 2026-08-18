@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Família Festa</title>
+
+    <!-- Fonte -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Painel de Adicionar — Inicialmente OCULTO */
+        .painel-admin {
+            background: #fff0f6;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px;
+            border: 2px solid #ff5f9e;
+            display: none;
+        }
+        .painel-admin.mostrar {
+            display: block;
+        }
+        .painel-admin h3 {
+            color: #ff408b;
+            margin-top: 0;
+            text-align: center;
+        }
+        .painel-admin input, .painel-admin select {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1px solid #ffc8dd;
+            font-size: 15px;
+            font-family: 'Poppins',sans-serif;
+            box-sizing: border-box;
+        }
+        .painel-admin button {
+            background: #ff5f9e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+            transition: .2s;
+        }
+        .painel-admin button:hover {
+            background: #ff408b;
+        }
+        /* Botão de Acesso Restrito */
+        .botao-acesso {
+            text-align: right;
+            margin: 10px 20px 0 0;
+        }
+        .botao-acesso button {
+            background: transparent;
+            border: none;
+            color: #ffc8dd;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .botao-acesso button:hover {
+            color: #ff4f93;
+        }
+        /* Caixa de Senha */
+        .caixa-senha {
+            background: #fff9fc;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 0 20px 15px;
+            display: none;
+        }
+        .caixa-senha.mostrar {
+            display: block;
+        }
+        .caixa-senha input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffc8dd;
+            width: 200px;
+            margin-right: 8px;
+        }
+        .caixa-senha button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #ff5f9e;
+            color: white;
+            cursor: pointer;
+        }
+        .erro {
+            color: red;
+            margin-top: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        .erro.mostrar {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="perfil">
+        <img src="img/foto.jpg" alt="Família Festa">
+        <div class="empresa">
+            <h1>Família Festa</h1>
+            <p>Bolos • Doces • Brinquedos</p>
+            <div class="botoes">
+                <a href="https://wa.me/5516988126271" target="_blank" class="whatsapp">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="https://www.instagram.com/familia_festass?igsh=em41Z2x4dHplOGtl" target="_blank" class="instagram">
+                    <i class="fa-brands fa-instagram"></i> Instagram
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <a href="#bolos">Bolos</a>
+    <a href="#doces">Doces</a>
+    <a href="#brinquedos">Brinquedos</a>
+    <a href="#avaliacoes">Avaliações</a>
+    <a href="#contato">Contato</a>
+</nav>
+
+<section class="parallax">
+    <div class="parallax-overlay">
+        <h2>Transformando momentos em doces lembranças</h2>
+        <p>Bolos, doces e brinquedos preparados com carinho para tornar sua festa ainda mais especial.</p>
+        <a href="cardapio.html" class="btn-banner">Ver Cardápio Completo</a>
+    </div>
+</section>
+
+<main>
+
+<!-- 🔒 BOTÃO DE ACESSO RESTRITO — SÓ VOCÊ VÊ -->
+<div class="botao-acesso">
+    <button onclick="mostrarCaixaSenha()">🔐 Área da Proprietária</button>
+</div>
+
+<!-- CAIXA DE SENHA -->
+<div class="caixa-senha" id="caixaSenha">
+    <input type="password" id="senhaAcesso" placeholder="Digite sua senha">
+    <button onclick="verificarSenha()">Entrar</button>
+    <div class="erro" id="erroSenha">Senha incorreta!</div>
+</div>
+
+<!-- 🔒 PAINEL DE ADMINISTRAÇÃO — SÓ APARECE COM SENHA CORRETA -->
+<div class="painel-admin" id="painelAdmin">
+    <h3>➕ Adicionar Novo Produto</h3>
+    <select id="categoriaProduto">
+        <option value="bolos">🍰 Bolos</option>
+        <option value="doces">🍬 Doces</option>
+        <option value="brinquedos">🎈 Brinquedos</option>
+    </select>
+    <input type="text" id="nomeProduto" placeholder="Nome do produto">
+    <input type="text" id="precoProduto" placeholder="Preço (ex: R$ 90,00)">
+    <input type="text" id="imagemProduto" placeholder="Nome da foto (ex: bolo-nome.jpg)">
+    <textarea id="descProduto" placeholder="Descrição do produto" style="width:100%; padding:12px; margin:8px 0; border-radius:10px; border:1px solid #ffc8dd; font-size:15px; font-family:'Poppins',sans-serif; height:70px; resize:none;"></textarea>
+    <button onclick="adicionarProduto()">✅ Adicionar na Lista</button>
+</div>
+
+<!-- BOLOS -->
+<section id="bolos" class="categoria reveal">
+    <h2>🍰 Bolos</h2>
+    <div class="cards">
+        <div class="card-produto">
+            <img src="img/bolo-chocolate.jpg" alt="Bolo de Chocolate">
+            <div class="info">
+                <h3>Bolo de Chocolate kg</h3>
+                <p>Massa fofinha de chocolate com recheio cremoso.</p>
+                <span>R$ 90,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Bolo de Chocolate." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/bolo-ninho.jpg" alt="Bolo Ninho">
+            <div class="info">
+                <h3>Bolo Ninho kg</h3>
+                <p>Recheio de leite Ninho com cobertura especial.</p>
+                <span>R$ 90,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Bolo Ninho." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/bolo-morango.jpg" alt="Bolo de Morango">
+            <div class="info">
+                <h3>Bolo de Morango kg</h3>
+                <p>Morangos frescos e chantininho.</p>
+                <span>R$ 90,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Bolo de Morango." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/bolo-nutela.jpg" alt="Bolo com Nutela">
+            <div class="info">
+                <h3>Bolo com Nutela kg</h3>
+                <p>Bolo com recheio de Nutela e cobertura especial.</p>
+                <span>R$ 105,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Bolo com Nutela." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DOCES -->
+<section id="doces" class="categoria reveal">
+    <h2>🍬 Doces</h2>
+    <div class="cards">
+        <div class="card-produto">
+            <img src="img/Ninho.jpg" alt="Ninho Tradicional">
+            <div class="info">
+                <h3>Ninho Tradicional (cento)</h3>
+                <p>Ninho cremoso feito com leite ninho especial.</p>
+                <span>R$ 170,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Ninho Tradicional." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/brigadeiro.jpg" alt="Brigadeiro Tradicionais">
+            <div class="info">
+                <h3>Brigadeiro Tradicionais (cento)</h3>
+                <p>Brigadeiro tradicional super saboroso.</p>
+                <span>R$ 150,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Brigadeiro Tradicional." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/beijinho.jpg" alt="Beijinho">
+            <div class="info">
+                <h3>Beijinho (cento)</h3>
+                <p>Beijinhos tradicional com coco.</p>
+                <span>R$ 150,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Beijinho." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/donuts.jpg" alt="Donuts">
+            <div class="info">
+                <h3>Donuts (cento)</h3>
+                <p>Donuts crocantes com recheio saboroso.</p>
+                <span>R$ 250,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Donuts." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/cupcake.jpg" alt="Cupcake">
+            <div class="info">
+                <h3>Cupcake (cento)</h3>
+                <p>Cupcake delicioso com recheio saboroso.</p>
+                <span>R$ 350,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Cupcake." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/Gourmet.jpg" alt="Doces Gourmet">
+            <div class="info">
+                <h3>Doces Gourmet (cento)</h3>
+                <p>Doces gourmet elaborados com ingredientes de qualidade.</p>
+                <span>R$ 300,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar os Doces Gourmet." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/Combos.jpg" alt="Combos">
+            <div class="info">
+                <h3>Combos (cento)</h3>
+                <p>50 und Cupcake | 50 und Donuts | 100 und Doces Tradicionais | Total 200 docinhos para sua festa</p>
+                <span>R$ 445,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar os Combos." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BRINQUEDOS -->
+<section id="brinquedos" class="categoria reveal">
+    <h2>🎈 Brinquedos e Locações</h2>
+    <div class="cards">
+        <div class="card-produto">
+            <img src="img/piscina-de-bolinhas.jpg" alt="Piscina de Bolinhas">
+            <div class="info">
+                <h3>Piscina de Bolinhas</h3>
+                <p>Para diversão da criançada.</p>
+                <span>R$ 80,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar a Piscina de Bolinhas." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/cama-elastica.jpg" alt="Cama Elástica">
+            <div class="info">
+                <h3>Cama Elástica</h3>
+                <p>Diversão garantida para todos.</p>
+                <span>R$ 180,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar a Cama Elástica." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/combo-super-festa.jpg" alt="Combo Super Festa">
+            <div class="info">
+                <h3>Combo Super Festa</h3>
+                <p>Desconto especial para sua festa de até 10%.</p>
+                <span>R$ 965,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Combo Super Festa." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+        <div class="card-produto">
+            <img src="img/combos-das-criancas.jpg" alt="Combo das Crianças">
+            <div class="info">
+                <h3>Combo das Crianças</h3>
+                <p>Desconto especial para sua festa de até 10%.</p>
+                <span>R$ 220,00</span>
+                <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o Combo das Crianças." target="_blank" class="btn-encomendar">Encomendar</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AVALIAÇÕES -->
+<section id="avaliacoes" class="avaliacoes reveal">
+    <h2>⭐ Deixe sua avaliação</h2>
+
+    <div style="background:white; padding:25px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,.08); margin-bottom:35px;">
+        <input type="text" id="nomeAvaliacao" placeholder="Seu nome" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #ffd6e4; border-radius:10px; font-size:16px; font-family:'Poppins',sans-serif;">
+        <textarea id="textoAvaliacao" placeholder="Escreva seu comentário aqui..." rows="4" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #ffd6e4; border-radius:10px; font-size:16px; font-family:'Poppins',sans-serif; resize:vertical;"></textarea>
+        <button id="btnEnviar" style="background:#ff5f9e; color:white; border:none; padding:12px 30px; border-radius:10px; font-weight:bold; cursor:pointer; transition:.3s;">
+            Enviar avaliação
+        </button>
+    </div>
+
+    <h3 style="color:#ff4f93; margin-bottom:20px;">O que os clientes dizem</h3>
+    <div id="listaAvaliacoes" class="avaliacoes-container"></div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato" class="categoria reveal">
+    <h2>📞 Entre em contato</h2>
+    <p><i class="fa-brands fa-whatsapp"></i> (16) 98812-6271</p>
+    <p><i class="fa-brands fa-instagram"></i> @familia_festass</p>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Família Festa - Todos os direitos reservados.</p>
+</footer>
+
+<!-- Botão Flutuante WhatsApp -->
+<a href="https://wa.me/5516988126271" class="whatsapp-float" target="_blank" aria-label="Falar no WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<!-- ÁUDIO -->
+<audio id="somBoasVindas" preload="auto">
+    <source src="boas-vindas.mp3" type="audio/mpeg">
+    Seu navegador não suporta áudio.
+
+<script>
+// 🔑 SENHA DE ACESSO — ALTERE AQUI SE QUISER!
+const SENHA_CORRETA = "1516malu";
+
+// Mostra a caixa de senha ao clicar no botão discreto
+function mostrarCaixaSenha() {
+    document.getElementById('caixaSenha').classList.toggle('mostrar');
+    document.getElementById('erroSenha').classList.remove('mostrar');
+}
+
+// Verifica se a senha está correta
+function verificarSenha() {
+    const senhaDigitada = document.getElementById('senhaAcesso').value;
+    
+    if (senhaDigitada === SENHA_CORRETA) {
+        // ✅ Senha correta — mostra o painel de administração
+        document.getElementById('painelAdmin').classList.add('mostrar');
+        document.getElementById('caixaSenha').classList.remove('mostrar');
+        document.getElementById('senhaAcesso').value = '';
+        alert('✅ Acesso liberado! Você pode adicionar produtos.');
+    } else {
+        // ❌ Senha errada — mostra mensagem
+        document.getElementById('erroSenha').classList.add('mostrar');
+        document.getElementById('senhaAcesso').value = '';
+    }
+}
+
+// Permite apertar ENTER para entrar
+document.getElementById('senhaAcesso').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') verificarSenha();
+});
+
+// 🛒 ADICIONAR NOVO PRODUTO
+function adicionarProduto() {
+    const categoria = document.getElementById('categoriaProduto').value;
+    const nome = document.getElementById('nomeProduto').value.trim();
+    const preco = document.getElementById('precoProduto').value.trim();
+    const img = document.getElementById('imagemProduto').value.trim();
+    const desc = document.getElementById('descProduto').value.trim();
+
+    if (!nome || !preco) { 
+        alert('⚠️ Preencha pelo menos o Nome e o Preço!'); 
+        return; 
+    }
+
+    const caminhoImg = img ? `img/${img}` : 'img/sem-foto.jpg';
+    const descFinal = desc || 'Delicioso produto preparado com carinho.';
+
+    const card = document.createElement('div');
+    card.className = 'card-produto';
+    card.innerHTML = `
+        <img src="${caminhoImg}" alt="${nome}">
+        <div class="info">
+            <h3>${nome}</h3>
+            <p>${descFinal}</p>
+            <span>${preco}</span>
+            <a href="https://wa.me/5516988126271?text=Olá! Gostaria de encomendar o ${nome}." target="_blank" class="btn-encomendar">Encomendar</a>
+        </div>
+    `;
+
+    // Adiciona na categoria escolhida
+    document.querySelector(`#${categoria} .cards`).appendChild(card);
+    
+    // Limpa os campos
+    document.getElementById('nomeProduto').value = '';
+    document.getElementById('precoProduto').value = '';
+    document.getElementById('imagemProduto').value = '';
+    document.getElementById('descProduto').value = '';
+    
+    alert('✅ Produto adicionado com SUCESSO!\n\n⚠️ Lembre-se: Salve o arquivo index.html para não perder!');
+}
+
+// SOM DE BOAS-VINDAS
+const audio = document.getElementById('somBoasVindas');
+audio.volume = 0.3;
+
+function tentarTocar() {
+    audio.play().then(() => {
+        document.removeEventListener('click', tentarTocar);
+        document.removeEventListener('touchstart', tentarTocar);
+    }).catch(e => console.log("Clique na tela para ouvir o som"));
+}
+document.addEventListener('click', tentarTocar);
+document.addEventListener('touchstart', tentarTocar);
+
+// ==============================================
+// SISTEMA DE AVALIAÇÕES COM PLANILHA GOOGLE
+// ==============================================
+const LINK_API = "COLE_AQUI_O_LINK_QUE_VOCÊ_COPIOU_DO_GOOGLE";
+
+async function carregarAvaliacoes() {
+    try {
+        const resposta = await fetch(LINK_API);
+        return await resposta.json();
+    } catch {
+        return [];
+    }
+}
+
+async function salvarAvaliacao(nome, texto) {
+    const form = new FormData();
+    form.append("nome", nome);
+    form.append("comentario", texto);
+    await fetch(LINK_API, { method: "POST", body: form });
+    await renderizarAvaliacoes();
+}
+
+async function renderizarAvaliacoes() {
+    const container = document.getElementById('listaAvaliacoes');
+    const lista = await carregarAvaliacoes();
+    container.innerHTML = '';
+    
+    if (lista.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#888;">Seja o primeiro a avaliar!</p>';
+        return;
+    }
+
+    lista.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card-avaliacao';
+        card.innerHTML = `
+            <div class="estrelas">⭐⭐⭐⭐⭐</div>
+            <p>"${item.texto}"</p>
+            <h3>${item.nome}</h3>
+        `;
+        container.appendChild(card);
+    });
+}
+
+document.getElementById('btnEnviar').addEventListener('click', async () => {
+    const nome = document.getElementById('nomeAvaliacao').value.trim();
+    const texto = document.getElementById('textoAvaliacao').value.trim();
+    if (!nome || !texto) { alert('Preencha nome e comentário!'); return; }
+    await salvarAvaliacao(nome, texto);
+    document.getElementById('nomeAvaliacao').value = '';
+    document.getElementById('textoAvaliacao').value = '';
+    alert('Obrigado pela sua avaliação!');
+});
+
+renderizarAvaliacoes();
+
+// ANIMAÇÕES DE ROLAGEM
+const elementos = document.querySelectorAll('.reveal');
+const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+}, { threshold: 0.1 });
+elementos.forEach(el => observador.observe(el));
+</script>
+
+</body>
+</html>
